@@ -1,75 +1,73 @@
 name: Build mod
 
 on:
-push:
-workflow_dispatch:
+  push:
+  workflow_dispatch:
 
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-  - name: Unpack the source zip
-    run: unzip -o song-looper.zip
+      - name: Unpack the source zip
+        run: unzip -o song-looper.zip
 
-  - name: Get the build template
-    run: git clone --depth 1 https://github.com/CleanroomMC/ForgeDevEnv.git template
+      - name: Get the build template
+        run: git clone --depth 1 https://github.com/CleanroomMC/ForgeDevEnv.git template
 
-  - name: Put our mod into the template
-    run: |
-      cd template
-      rm -rf src/main/java/* src/test
-      cp -r ../SongLooper/src/main/java/* src/main/java/
-      sed -i -E 's/^mod_id[[:space:]]*=.*/mod_id = songlooper/' gradle.properties
-      sed -i -E 's/^mod_name[[:space:]]*=.*/mod_name = Song Looper/' gradle.properties
-      sed -i -E 's/^root_package[[:space:]]*=.*/root_package = com.songlooper/' gradle.properties
-      sed -i -E 's/^mod_version[[:space:]]*=.*/mod_version = 1.0.0/' gradle.properties
-      sed -i -E 's/^use_mixins[[:space:]]*=.*/use_mixins = false/' gradle.properties
-      echo "---- gradle.properties ----"
-      cat gradle.properties
-      echo "---- source files ----"
-      find src -type f | sort
+      - name: Put our mod into the template
+        run: |
+          cd template
+          rm -rf src/main/java/* src/test
+          cp -r ../SongLooper/src/main/java/* src/main/java/
+          sed -i -E 's/^mod_id[[:space:]]*=.*/mod_id = songlooper/' gradle.properties
+          sed -i -E 's/^mod_name[[:space:]]*=.*/mod_name = Song Looper/' gradle.properties
+          sed -i -E 's/^root_package[[:space:]]*=.*/root_package = com.songlooper/' gradle.properties
+          sed -i -E 's/^mod_version[[:space:]]*=.*/mod_version = 1.0.0/' gradle.properties
+          sed -i -E 's/^use_mixins[[:space:]]*=.*/use_mixins = false/' gradle.properties
+          echo "---- gradle.properties ----"
+          cat gradle.properties
+          echo "---- source files ----"
+          find src -type f | sort
 
-  - uses: actions/setup-java@v4
-    id: java8
-    with:
-      distribution: temurin
-      java-version: 8
+      - uses: actions/setup-java@v4
+        id: java8
+        with:
+          distribution: temurin
+          java-version: 8
 
-  - uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: 25
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
 
-  - name: Build
-    working-directory: template
-    run: |
-      chmod +x gradlew
-      ./gradlew build --no-daemon --stacktrace -Porg.gradle.java.installations.paths=${{ steps.java8.outputs.path }}
+      - name: Build
+        working-directory: template
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace -Porg.gradle.java.installations.paths=${{ steps.java8.outputs.path }}
 
-  # The template adds a MixinConfigs line to the jar manifest that this mod does not need
-  # (it crashed the first mod), so remove it.
-  - name: Remove the unused mixin line from the jar
-    run: |
-      python3 - <<'PY'
-      import zipfile, glob, shutil
-      for p in glob.glob('template/build/libs/*.jar'):
-          tmp = p + '.tmp'
-          with zipfile.ZipFile(p) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zo:
-              for it in zi.infolist():
-                  d = zi.read(it.filename)
-                  if it.filename == 'META-INF/MANIFEST.MF':
-                      d = b''.join(l for l in d.splitlines(True) if not l.startswith(b'MixinConfigs'))
-                  zo.writestr(it, d)
-          shutil.move(tmp, p)
-      PY
+      - name: Remove the unused mixin line from the jar
+        run: |
+          python3 - <<'PY'
+          import zipfile, glob, shutil
+          for p in glob.glob('template/build/libs/*.jar'):
+              tmp = p + '.tmp'
+              with zipfile.ZipFile(p) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zo:
+                  for it in zi.infolist():
+                      d = zi.read(it.filename)
+                      if it.filename == 'META-INF/MANIFEST.MF':
+                          d = b''.join(l for l in d.splitlines(True) if not l.startswith(b'MixinConfigs'))
+                      zo.writestr(it, d)
+              shutil.move(tmp, p)
+          PY
 
-  - name: Upload the jar
-    uses: actions/upload-artifact@v4
-    with:
-      name: song-looper-jar
-      path: |
-        template/build/libs/*.jar
-        !template/build/libs/*-dev.jar
-        !template/build/libs/*-sources.jar
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: song-looper-jar
+          path: |
+            template/build/libs/*.jar
+            !template/build/libs/*-dev.jar
+            !template/build/libs/*-sources.jar
