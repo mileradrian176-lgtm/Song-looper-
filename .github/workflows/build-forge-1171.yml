@@ -6,6 +6,8 @@ on:
       - "forge1171/**"
       - ".github/workflows/build-forge-1171.yml"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,3 +29,14 @@ jobs:
           name: song-looper-forge-1.17.1
           path: forge1171/build/libs/*.jar
           if-no-files-found: error
+      - name: Publish direct JAR download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: song-looper-latest
+          name: Song Looper - latest builds
+          target_commitish: port-work
+          prerelease: true
+          make_latest: false
+          files: forge1171/build/libs/*.jar
+          overwrite_files: true
+          fail_on_unmatched_files: true
