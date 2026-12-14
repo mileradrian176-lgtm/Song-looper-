@@ -1,9 +1,9 @@
-name: Build mod
+name: Build Song Looper - Forge 1.12.2 (original)
 
 on:
   push:
+    branches: ["main"]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
