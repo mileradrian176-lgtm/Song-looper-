@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "songlooper",
+  "version": "1.0.0",
+  "name": "Song Looper",
+  "description": "Loops Minecraft's in-game music. Toggle with J.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.songlooper.SongLooperClient"] },
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "1.20",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
