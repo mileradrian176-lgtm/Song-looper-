@@ -1,0 +1,30 @@
+plugins { id 'net.minecraftforge.gradle' version '[5.1,5.2)' }
+version = '1.0.0'
+group = 'com.songlooper'
+archivesBaseName = 'song-looper-forge-1.17.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(16)
+minecraft {
+    mappings channel: 'official', version: '1.17.1'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            mods { songlooper { source sourceSets.main } }
+        }
+    }
+}
+dependencies { minecraft 'net.minecraftforge:forge:1.17.1-37.1.1' }
+jar {
+    manifest {
+        attributes([
+            'Specification-Title': 'songlooper',
+            'Specification-Vendor': 'Song Looper',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.jar.archiveVersion,
+            'Implementation-Vendor': 'Song Looper'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
