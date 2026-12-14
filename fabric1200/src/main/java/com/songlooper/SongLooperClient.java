@@ -51,7 +51,8 @@ public final class SongLooperClient implements ClientModInitializer {
         if (current != null && client.getSoundManager().isPlaying(current)) return;
         current = null;
         if (cooldown > 0) { cooldown--; return; }
-        current = PositionedSoundInstance.music(SoundEvents.MUSIC_GAME);
+        // In 1.20.0 this field is a RegistryEntry<SoundEvent>, so unwrap it.
+        current = PositionedSoundInstance.music(SoundEvents.MUSIC_GAME.value());
         client.getSoundManager().play(current);
         cooldown = 60;
     }
