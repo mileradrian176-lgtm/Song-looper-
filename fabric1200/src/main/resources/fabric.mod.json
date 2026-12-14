@@ -3,9 +3,10 @@
   "id": "songlooper",
   "version": "1.0.0",
   "name": "Song Looper",
-  "description": "Loops Minecraft's in-game music. Toggle with J.",
+  "description": "Loops Minecraft's own in-game soundtrack. Toggle with J.",
   "environment": "client",
   "entrypoints": { "client": ["com.songlooper.SongLooperClient"] },
+  "mixins": ["songlooper.mixins.json"],
   "depends": {
     "fabricloader": ">=0.14.21",
     "minecraft": "1.20",
