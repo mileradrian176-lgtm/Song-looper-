@@ -80,7 +80,7 @@ public class ClientHandler {
             cooldown--;
             return;
         }
-        ISound sound = PositionedSoundRecord.getMusicRecord(music); // random track from the game soundtrack
+        ISound sound = PositionedSoundRecord.func_184370_a(music); // random track from the game soundtrack
         current = sound; // set before playing so we don't block our own sound below
         handler.playSound(sound);
         startedAt = tick;
@@ -90,11 +90,11 @@ public class ClientHandler {
     /** While the looper is on and you are in a world, block the game's normal music so tracks don't overlap. */
     @SubscribeEvent
     public void onPlaySound(PlaySoundEvent event) {
-        ISound sound = event.sound;
+        ISound sound = event.getSound();
         if (enabled && sound != null && sound != current
-                && sound.getCategory() == SoundCategory.MUSIC
+                && event.getName() != null && event.getName().startsWith("music.")
                 && Minecraft.getMinecraft().theWorld != null) {
-            event.result = null;
+            event.setResultSound(null);
         }
     }
 
