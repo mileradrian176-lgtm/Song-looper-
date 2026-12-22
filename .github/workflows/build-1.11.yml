@@ -20,7 +20,7 @@ jobs:
         run: unzip -o song-looper.zip
       - name: Port Minecraft client field names for 1.11 mappings
         run: |
-          sed -i 's/\\.player/\\.thePlayer/g; s/\\.world/\\.theWorld/g' SongLooper/src/main/java/com/songlooper/ClientHandler.java
+          sed -i 's/\.player/\.thePlayer/g; s/\.world/\.theWorld/g' SongLooper/src/main/java/com/songlooper/ClientHandler.java
       - name: Configure Forge 1.11 project
         run: |
           cd SongLooper
