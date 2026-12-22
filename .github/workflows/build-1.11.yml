@@ -23,7 +23,7 @@ jobs:
         run: |
           sed -i 's/[.]player/.thePlayer/g; s/[.]world/.theWorld/g; s/sendStatusMessage(/addChatMessage(/; s/)), true);/)));/' SongLooper/src/main/java/com/songlooper/ClientHandler.java
       - name: Set mod metadata to Minecraft 1.11
-        run: sed -i 's/acceptedMinecraftVersions = "\\[1.12.2\\]"/acceptedMinecraftVersions = "[1.11]"/' SongLooper/src/main/java/com/songlooper/SongLooper.java
+        run: python -c 'from pathlib import Path; p=Path("SongLooper/src/main/java/com/songlooper/SongLooper.java"); s=p.read_text(); p.write_text(s.replace("acceptedMinecraftVersions = \"[1.12.2]\"", "acceptedMinecraftVersions = \"[1.11]\""))'
       - name: Configure Forge 1.11 project
         run: |
           cd SongLooper
