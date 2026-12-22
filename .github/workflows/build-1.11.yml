@@ -22,6 +22,8 @@ jobs:
       - name: Port Minecraft client field names for 1.11 mappings
         run: |
           sed -i 's/[.]player/.thePlayer/g; s/[.]world/.theWorld/g; s/sendStatusMessage(/addChatMessage(/; s/)), true);/)));/' SongLooper/src/main/java/com/songlooper/ClientHandler.java
+      - name: Set mod metadata to Minecraft 1.11
+        run: sed -i 's/acceptedMinecraftVersions = "\\[1.12.2\\]"/acceptedMinecraftVersions = "[1.11]"/' SongLooper/src/main/java/com/songlooper/SongLooper.java
       - name: Configure Forge 1.11 project
         run: |
           cd SongLooper
