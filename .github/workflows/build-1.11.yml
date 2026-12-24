@@ -1,7 +1,6 @@
-name: Build SongLooper for Minecraft 1.11
+name: Legacy manual build for Minecraft 1.11
 # Rebuild after correcting the 1.11 chat-message API
 on:
-  push:
   workflow_dispatch:
 jobs:
   build:
