@@ -1,73 +1,39 @@
-name: Build mod
+name: Build Song Looper for Minecraft 1.11.2
 
 on:
   push:
+    paths:
+      - 'song-looper.zip'
+      - '.github/scripts/patch_songlooper.py'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unpack the source zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Install Gradle 2.14.1
+        run: |
+          curl -L --fail -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-2.14.1-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-2.14.1/bin" >> "$GITHUB_PATH"
+      - name: Unpack source
         run: unzip -o song-looper.zip
-
-      - name: Get the build template
-        run: git clone --depth 1 https://github.com/CleanroomMC/ForgeDevEnv.git template
-
-      - name: Put our mod into the template
-        run: |
-          cd template
-          rm -rf src/main/java/* src/test
-          cp -r ../SongLooper/src/main/java/* src/main/java/
-          sed -i -E 's/^mod_id[[:space:]]*=.*/mod_id = songlooper/' gradle.properties
-          sed -i -E 's/^mod_name[[:space:]]*=.*/mod_name = Song Looper/' gradle.properties
-          sed -i -E 's/^root_package[[:space:]]*=.*/root_package = com.songlooper/' gradle.properties
-          sed -i -E 's/^mod_version[[:space:]]*=.*/mod_version = 1.0.0/' gradle.properties
-          sed -i -E 's/^use_mixins[[:space:]]*=.*/use_mixins = false/' gradle.properties
-          echo "---- gradle.properties ----"
-          cat gradle.properties
-          echo "---- source files ----"
-          find src -type f | sort
-
-      - uses: actions/setup-java@v4
-        id: java8
+      - name: Apply Minecraft 1.11.2 compatibility changes
+        run: python3 .github/scripts/patch_songlooper.py
+      - name: Prepare Forge workspace
+        working-directory: SongLooper
+        run: gradle --no-daemon setupDecompWorkspace
+      - name: Build mod JAR
+        working-directory: SongLooper
+        run: gradle --no-daemon build
+      - uses: actions/upload-artifact@v4
         with:
-          distribution: temurin
-          java-version: 8
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
-
-      - name: Build
-        working-directory: template
-        run: |
-          chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace -Porg.gradle.java.installations.paths=${{ steps.java8.outputs.path }}
-
-      - name: Remove the unused mixin line from the jar
-        run: |
-          python3 - <<'PY'
-          import zipfile, glob, shutil
-          for p in glob.glob('template/build/libs/*.jar'):
-              tmp = p + '.tmp'
-              with zipfile.ZipFile(p) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zo:
-                  for it in zi.infolist():
-                      d = zi.read(it.filename)
-                      if it.filename == 'META-INF/MANIFEST.MF':
-                          d = b''.join(l for l in d.splitlines(True) if not l.startswith(b'MixinConfigs'))
-                      zo.writestr(it, d)
-              shutil.move(tmp, p)
-          PY
-
-      - name: Upload the jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: song-looper-jar
-          path: |
-            template/build/libs/*.jar
-            !template/build/libs/*-dev.jar
-            !template/build/libs/*-sources.jar
+          name: SongLooper-Minecraft-1.11.2
+          path: SongLooper/build/libs/*.jar
+          if-no-files-found: error
