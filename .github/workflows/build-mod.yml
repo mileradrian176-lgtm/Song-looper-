@@ -2,7 +2,7 @@ name: Build Song Looper 26.4
 on:
   workflow_dispatch:
   push:
-    paths: ['songlooper-mod.zip', '.github/workflows/build-mod.yml']
+    paths: ['songlooper-mod-v2.zip', '.github/workflows/build-mod.yml']
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -15,10 +15,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.9.4'
-      - run: unzip -o songlooper-mod.zip -d mod
+      - run: unzip -o songlooper-mod-v2.zip -d mod
       - run: gradle -p mod build
       - uses: actions/upload-artifact@v7
         with:
-          name: SongLooper-26.4
+          name: SongLooper-26.4-v2
           path: mod/build/libs/*.jar
           if-no-files-found: error
