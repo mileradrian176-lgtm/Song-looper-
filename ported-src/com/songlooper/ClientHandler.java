@@ -16,6 +16,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.DeferredWorkQueue;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.api.distmarker.Dist;
@@ -35,7 +36,7 @@ public class ClientHandler {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
+        DeferredWorkQueue.runLater(() -> {
             toggleKey = new KeyBinding("key.songlooper.toggle",
                     KeyConflictContext.IN_GAME, InputMappings.Type.KEYSYM,
                     GLFW.GLFW_KEY_J, "key.categories.songlooper");
