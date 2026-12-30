@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'song-looper.zip'
+      - 'ported-src/**'
       - '.github/workflows/build-1.14.4.yml'
   workflow_dispatch:
 jobs:
@@ -21,6 +22,10 @@ jobs:
           echo "/tmp/gradle-4.9/bin" >> "$GITHUB_PATH"
       - name: Unpack original Forge source
         run: unzip -o song-looper.zip
+      - name: Overlay Forge 1.14.4 implementation
+        run: |
+          mkdir -p SongLooper/src/main/java/com/songlooper
+          cp ported-src/com/songlooper/*.java SongLooper/src/main/java/com/songlooper/
       - name: Configure Forge 1.14.4
         working-directory: SongLooper
         run: |
@@ -46,9 +51,6 @@ jobs:
           cat > settings.gradle <<'EOF'
           rootProject.name = 'SongLooper'
           EOF
-      - name: Set Minecraft version metadata
-        run: |
-          find SongLooper/src/main/java -name '*.java' -print0 | xargs -0 sed -i 's/\[1.12.2\]/[1.14.4]/g; s/\[1.11\]/[1.14.4]/g'
       - name: Build
         working-directory: SongLooper
         run: gradle --no-daemon --refresh-dependencies build --stacktrace
