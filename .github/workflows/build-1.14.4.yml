@@ -26,6 +26,31 @@ jobs:
         run: |
           mkdir -p SongLooper/src/main/java/com/songlooper
           cp ported-src/com/songlooper/*.java SongLooper/src/main/java/com/songlooper/
+      - name: Add Forge mod metadata
+        run: |
+          mkdir -p SongLooper/src/main/resources/META-INF
+          cat > SongLooper/src/main/resources/META-INF/mods.toml <<'EOF'
+          modLoader="javafml"
+          loaderVersion="[28,)"
+          license="All Rights Reserved"
+          [[mods]]
+          modId="songlooper"
+          version="1.0.0"
+          displayName="SongLooper"
+          description='''Controls Minecraft background music playback.'''
+          [[dependencies.songlooper]]
+          modId="forge"
+          mandatory=true
+          versionRange="[28.2.0,)"
+          ordering="NONE"
+          side="BOTH"
+          [[dependencies.songlooper]]
+          modId="minecraft"
+          mandatory=true
+          versionRange="[1.14.4]"
+          ordering="NONE"
+          side="BOTH"
+          EOF
       - name: Configure Forge 1.14.4
         working-directory: SongLooper
         run: |
@@ -35,7 +60,7 @@ jobs:
               dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197' }
           }
           apply plugin: 'net.minecraftforge.gradle'
-          version = '1.14.4-1.0.0'
+          version = '1.0.0'
           group = 'com.songlooper'
           archivesBaseName = 'songlooper'
           sourceCompatibility = targetCompatibility = '1.8'
