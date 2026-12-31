@@ -9,7 +9,6 @@ import net.minecraft.client.util.InputMappings;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.text.StringTextComponent;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.common.MinecraftForge;
@@ -47,24 +46,17 @@ public class ClientHandler {
     }
 
     @SubscribeEvent
-    public void onKey(InputEvent.KeyInputEvent event) {
-        if (toggleKey == null || !toggleKey.isPressed()) return;
-        Minecraft mc = Minecraft.getInstance();
-        enabled = !enabled;
-        if (enabled) {
-            cooldown = 0;
-        } else {
-            stopCurrent(mc);
-        }
-        if (mc.player != null) {
-            mc.player.sendStatusMessage(new StringTextComponent("Song looper: " + (enabled ? "ON" : "OFF")), true);
-        }
-    }
-
-    @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (toggleKey != null && toggleKey.isPressed()) {
+            enabled = !enabled;
+            if (enabled) cooldown = 0;
+            else stopCurrent(mc);
+            if (mc.player != null) {
+                mc.player.sendStatusMessage(new StringTextComponent("Song looper: " + (enabled ? "ON" : "OFF")), true);
+            }
+        }
         if (mc.world == null || mc.player == null) {
             stopCurrent(mc);
             return;
